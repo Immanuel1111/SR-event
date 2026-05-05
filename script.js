@@ -1,3 +1,10 @@
+// Vercel Speed Insights
+(function() {
+    window.si = window.si || function () { 
+        (window.siq = window.siq || []).push(arguments); 
+    };
+})();
+
 window.addEventListener('load', () => {
     const preloader = document.getElementById('preloader');
     const body = document.body;
