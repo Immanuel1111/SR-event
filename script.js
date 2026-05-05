@@ -34,8 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Scroll Animations (Intersection Observer)
-    // Select elements that should animate individually or as groups
-    const singleElements = document.querySelectorAll('.section-title, .about-content, .hero-content');
+    const singleElements = document.querySelectorAll('.section-title, .about-content, .hero-content, .reveal-text, .img-reveal, .slide-in-left, .slide-in-right');
     const grids = document.querySelectorAll('.services-grid, .menu-grid, .features-grid, .gallery-grid, .pricing-grid');
 
     const observerOptions = {
@@ -48,13 +47,21 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('visible');
+                // For hero content specifically, we might want to trigger children
+                if (entry.target.classList.contains('hero-content')) {
+                    entry.target.querySelectorAll('h1, p, .hero-btn-group').forEach(child => {
+                        child.classList.add('visible');
+                    });
+                }
                 observer.unobserve(entry.target);
             }
         });
     }, observerOptions);
 
     singleElements.forEach(elem => {
-        elem.classList.add('fade-in');
+        if (!elem.classList.contains('reveal-text') && !elem.classList.contains('img-reveal')) {
+            elem.classList.add('fade-in');
+        }
         appearOnScroll.observe(elem);
     });
 
@@ -66,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 Array.from(children).forEach((child, index) => {
                     setTimeout(() => {
                         child.classList.add('visible');
-                    }, index * 150); // 150ms delay between each item
+                    }, index * 150);
                 });
                 observer.unobserve(entry.target);
             }
@@ -75,9 +82,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
     grids.forEach(grid => {
         Array.from(grid.children).forEach(child => {
-            child.classList.add('fade-in'); // Ensure children start hidden
+            if (!child.classList.contains('img-reveal')) {
+                child.classList.add('fade-in');
+            }
         });
         staggerObserver.observe(grid);
+    });
+
+    // Hero Parallax Effect
+    const hero = document.querySelector('.hero');
+    window.addEventListener('scroll', () => {
+        const scrollValue = window.scrollY;
+        if (hero && scrollValue < window.innerHeight) {
+            hero.style.backgroundPositionY = `${scrollValue * 0.5}px`;
+        }
+    });
+
+    // Magnetic Button Effect (Subtle)
+    const buttons = document.querySelectorAll('.btn');
+    buttons.forEach(btn => {
+        btn.addEventListener('mousemove', (e) => {
+            const position = btn.getBoundingClientRect();
+            const x = e.pageX - position.left - position.width / 2;
+            const y = e.pageY - position.top - position.height / 2;
+            
+            btn.style.transform = `translate(${x * 0.15}px, ${y * 0.3}px)`;
+        });
+        
+        btn.addEventListener('mouseout', () => {
+            btn.style.transform = 'translate(0px, 0px)';
+        });
     });
 
     // Pulse effect for main CTA
@@ -88,11 +122,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const header = document.querySelector('header');
     window.addEventListener('scroll', () => {
         if (window.scrollY > 50) {
+            header.style.background = 'rgba(255, 255, 255, 0.95)';
+            header.style.backdropFilter = 'blur(10px)';
             header.style.boxShadow = '0 5px 20px rgba(0,0,0,0.1)';
             header.style.padding = '5px 0';
         } else {
+            header.style.background = 'white';
+            header.style.backdropFilter = 'none';
             header.style.boxShadow = '0 2px 15px rgba(0,0,0,0.05)';
-            header.style.padding = '0'; // default css padding if any, or reset
+            header.style.padding = '0';
         }
     });
 });
